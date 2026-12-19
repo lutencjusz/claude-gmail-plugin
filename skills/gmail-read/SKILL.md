@@ -54,4 +54,5 @@ gmail mark-unread 17000000000000001
 - `missing` to msgid, których nie znaleziono.
 - Zmiana flag jest wyjściowa (widać ją w skrzynce). Przy zapytaniu najpierw zrób `--dry-run`
   i pokaż użytkownikowi, co zostanie oznaczone. Nie oznaczaj maili jako przeczytane z własnej
-  inicjatywy, tylko na prośbę.
+  inicjatywy, tylko na prośbę — wyjątek: skill, który robi to domyślnie dla maili przez siebie
+  przetworzonych (np. `ingest-journals` w trybie Digest).
