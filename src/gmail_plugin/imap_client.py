@@ -193,6 +193,17 @@ def delete_uid(imap, folder: str, uid: int) -> None:
     imap.expunge()
 
 
+def set_seen(imap, folder: str, uids: list[int], seen: bool = True) -> None:
+    """Ustaw (seen=True) albo zdejmij (seen=False) flage \\Seen dla listy UID-ow."""
+    if not uids:
+        return
+    _select(imap, folder, readonly=False)
+    op = "+FLAGS" if seen else "-FLAGS"
+    typ, _ = imap.uid("STORE", ",".join(str(u) for u in uids), op, "(\\Seen)")
+    if typ != "OK":
+        raise IMAPError(f"STORE {op} \\Seen nieudany: {typ}")
+
+
 def parse_full(msg: Message) -> dict:
     body_text, body_html = "", ""
     attachments: list[str] = []

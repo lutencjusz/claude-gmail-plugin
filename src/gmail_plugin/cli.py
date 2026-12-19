@@ -37,6 +37,14 @@ def main(argv=None) -> int:
     p_thread = sub.add_parser("thread", help="Pobierz watek po thrid.")
     p_thread.add_argument("thrid")
 
+    for name, help_ in (("mark-read", "Oznacz wiadomosci jako przeczytane."),
+                        ("mark-unread", "Oznacz wiadomosci jako nieprzeczytane.")):
+        p_mark = sub.add_parser(name, help=help_)
+        p_mark.add_argument("msgids", nargs="*", help="msgid z wyniku search")
+        p_mark.add_argument("--query", default=None, help="zapytanie Gmaila, np. 'label:Digest is:unread'")
+        p_mark.add_argument("--limit", type=int, default=50, help="maks. liczba trafien zapytania")
+        p_mark.add_argument("--dry-run", action="store_true")
+
     p_send = sub.add_parser("send", help="Wyslij wiadomosc.")
     p_send.add_argument("--to", required=True)
     p_send.add_argument("--subject", required=True)
@@ -75,6 +83,10 @@ def main(argv=None) -> int:
             return _emit(messages.get(args.msgid))
         if args.cmd == "thread":
             return _emit(messages.thread(args.thrid))
+        if args.cmd in ("mark-read", "mark-unread"):
+            return _emit(messages.mark(msgids=args.msgids, query=args.query,
+                                       seen=args.cmd == "mark-read", limit=args.limit,
+                                       dry_run=args.dry_run))
         if args.cmd == "send":
             return _emit(send.send(to=args.to, subject=args.subject, body=args.body,
                                    html=args.html, attachments=args.attach,

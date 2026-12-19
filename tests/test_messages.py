@@ -38,3 +38,59 @@ def test_thread_returns_messages_oldest_first(fake_imap):
     rows = messages.thread("900", imap=fake_imap)
     assert [r["subject"] for r in rows] == ["pierwsza", "druga"]
     assert [r["uid"] for r in rows] == [20, 21]
+
+
+def _hdr(uid, msgid, subject):
+    return ("OK", [(f"{uid} (X-GM-MSGID {msgid} X-GM-THRID 1)".encode(), f"Subject: {subject}\r\n\r\n".encode())])
+
+
+def test_mark_by_msgids_stores_seen_in_all_mail(fake_imap):
+    fake_imap.search_result = ("OK", [b"42"])
+    fake_imap.fetch_results["42"] = _hdr(42, 999, "Digest")
+    out = messages.mark(msgids=["999"], imap=fake_imap)
+    assert out["changed"] == 1
+    assert out["messages"][0]["subject"] == "Digest"
+    assert out["missing"] == []
+    assert fake_imap.last_uid_call == ("STORE", ("42", "+FLAGS", "(\\Seen)"))
+
+
+def test_mark_reports_missing_msgid(fake_imap):
+    fake_imap.search_result = ("OK", [b""])
+    out = messages.mark(msgids=["404"], imap=fake_imap)
+    assert out["changed"] == 0
+    assert out["missing"] == ["404"]
+
+
+def test_mark_dry_run_does_not_store(fake_imap):
+    fake_imap.search_result = ("OK", [b"10 11"])
+    fake_imap.fetch_results["11"] = _hdr(11, 111, "A")
+    fake_imap.fetch_results["10"] = _hdr(10, 110, "B")
+    out = messages.mark(query="label:Digest is:unread", dry_run=True, imap=fake_imap)
+    assert out["dry_run"] is True
+    assert out["matched"] == 2
+    assert out["changed"] == 0
+    assert fake_imap.last_uid_call[0] != "STORE"
+
+
+def test_mark_query_respects_limit_and_reports_total(fake_imap):
+    fake_imap.search_result = ("OK", [b"1 2 3"])
+    for uid in (1, 2, 3):
+        fake_imap.fetch_results[str(uid)] = _hdr(uid, 100 + uid, f"S{uid}")
+    out = messages.mark(query="label:Digest", limit=2, imap=fake_imap)
+    assert out["matched"] == 3
+    assert out["changed"] == 2
+    assert fake_imap.last_uid_call == ("STORE", ("3,2", "+FLAGS", "(\\Seen)"))
+
+
+def test_mark_unread_removes_flag(fake_imap):
+    fake_imap.search_result = ("OK", [b"8"])
+    fake_imap.fetch_results["8"] = _hdr(8, 88, "X")
+    out = messages.mark(msgids=["88"], seen=False, imap=fake_imap)
+    assert out["action"] == "mark-unread"
+    assert fake_imap.last_uid_call == ("STORE", ("8", "-FLAGS", "(\\Seen)"))
+
+
+def test_mark_requires_msgids_or_query(fake_imap):
+    import pytest
+    with pytest.raises(ValueError):
+        messages.mark(imap=fake_imap)

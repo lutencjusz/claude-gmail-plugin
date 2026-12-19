@@ -63,7 +63,7 @@ uv tool install .
 ## Skills
 
 - `gmail-setup` — verify configuration and connectivity
-- `gmail-read` — search / get / thread
+- `gmail-read` — search / get / thread / mark-read / mark-unread (`--dry-run` previews)
 - `gmail-send` — send (immediate; `--dry-run` previews the plan without sending)
 - `gmail-drafts` — create / list / get / send drafts
 

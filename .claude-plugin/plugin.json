@@ -1,7 +1,7 @@
 {
   "name": "gmail",
-  "version": "0.1.0",
-  "description": "Skrzynka Gmail przez IMAP/SMTP: odczyt/wyszukiwanie, wysyłka i drafty.",
+  "version": "0.2.0",
+  "description": "Skrzynka Gmail przez IMAP/SMTP: odczyt/wyszukiwanie, oznaczanie jako przeczytane, wysyłka i drafty.",
   "author": { "name": "lutencjusz" },
   "homepage": "https://github.com/lutencjusz/claude-gmail-plugin",
   "repository": "https://github.com/lutencjusz/claude-gmail-plugin",

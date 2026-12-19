@@ -106,3 +106,22 @@ def test_folder_with_space_and_non_ascii_is_encoded_then_quoted(fake_imap):
 def test_ascii_folder_already_in_modified_utf7_is_not_reencoded(fake_imap):
     search_uids(fake_imap, "[Gmail]/Wys&AUI-ane", ["ALL"])
     assert fake_imap.selected == ("[Gmail]/Wys&AUI-ane", True)
+
+
+def test_set_seen_adds_flag_on_writable_folder(fake_imap):
+    from gmail_plugin.imap_client import set_seen
+    set_seen(fake_imap, "[Gmail]/All Mail", [5, 7])
+    assert fake_imap.selected == ('"[Gmail]/All Mail"', False)
+    assert fake_imap.last_uid_call == ("STORE", ("5,7", "+FLAGS", "(\\Seen)"))
+
+
+def test_set_seen_false_removes_flag(fake_imap):
+    from gmail_plugin.imap_client import set_seen
+    set_seen(fake_imap, "INBOX", [3], seen=False)
+    assert fake_imap.last_uid_call == ("STORE", ("3", "-FLAGS", "(\\Seen)"))
+
+
+def test_set_seen_empty_list_does_nothing(fake_imap):
+    from gmail_plugin.imap_client import set_seen
+    set_seen(fake_imap, "INBOX", [])
+    assert fake_imap.last_uid_call is None
